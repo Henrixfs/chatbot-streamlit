@@ -12,11 +12,13 @@ import streamlit as st
 import history as h
 import llm
 from ui import (
+    error_card,
     exportar_conversacion,
     formatear_hora,
     hero,
     inyectar_css,
     marcador_escribiendo,
+    meta_mensaje,
     pantalla_configuracion,
     pie,
     sugerencias,
@@ -50,6 +52,8 @@ if "modelo" not in st.session_state:
     st.session_state.modelo = None
 if "error_chat" not in st.session_state:
     st.session_state.error_chat = None
+if "primera_carga" not in st.session_state:
+    st.session_state.primera_carga = True
 
 
 def reiniciar_conversacion() -> None:
@@ -86,7 +90,7 @@ conversaciones = h.listar()
 ids = [c["id"] for c in conversaciones]
 titulos = {c["id"]: c["titulo"] for c in conversaciones}
 
-st.sidebar.markdown('<div class="titulo-seccion">Conversaciones</div>', unsafe_allow_html=True)
+st.sidebar.markdown('<div class="titulo-seccion">💬 Conversaciones</div>', unsafe_allow_html=True)
 
 if ids:
     indice_actual = (
@@ -118,7 +122,7 @@ if ids:
         datos_activa = h.cargar(activa) or {}
         st.sidebar.caption(f"Última actividad: {formatear_hora(datos_activa.get('actualizada', 0))}")
 
-        st.sidebar.markdown('<div class="titulo-seccion">Personalizar</div>', unsafe_allow_html=True)
+        st.sidebar.markdown('<div class="titulo-seccion">✨ Personalizar</div>', unsafe_allow_html=True)
         nuevo_titulo = st.sidebar.text_input(
             "Título de la conversación",
             value=datos_activa.get("titulo", ""),
@@ -162,7 +166,7 @@ if ids:
                 st.rerun()
 
 st.sidebar.markdown('<hr>', unsafe_allow_html=True)
-st.sidebar.markdown('<div class="titulo-seccion">Configuración</div>', unsafe_allow_html=True)
+st.sidebar.markdown('<div class="titulo-seccion">⚙️ Configuración</div>', unsafe_allow_html=True)
 
 modelos = llm.listar_modelos()
 if st.session_state.modelo is None:
@@ -190,7 +194,7 @@ temperatura = st.sidebar.slider(
 )
 st.session_state.temperatura = temperatura
 
-st.sidebar.markdown('<div class="titulo-seccion">Apariencia</div>', unsafe_allow_html=True)
+st.sidebar.markdown('<div class="titulo-seccion">🎨 Apariencia</div>', unsafe_allow_html=True)
 tema_actual = st.query_params.get("theme", "light")
 opciones_tema = {"☀️ Claro": "light", "🌙 Oscuro": "dark"}
 tema = st.sidebar.radio(
@@ -205,7 +209,7 @@ if opciones_tema[tema] != tema_actual:
     st.rerun()
 
 st.sidebar.markdown(
-    '<div class="nova-pie" style="margin-top: 1.6rem;">Nova AI · Hecho con '
+    '<div class="nova-pie-sb">Nova AI · Hecho con<br>'
     "Streamlit y la API de Gemini</div>",
     unsafe_allow_html=True,
 )
@@ -259,7 +263,7 @@ def atender_mensaje(texto: str) -> None:
         h.guardar_mensajes(st.session_state.conv_id, st.session_state.mensajes)
 
     if st.session_state.error_chat:
-        st.error(st.session_state.error_chat)
+        st.markdown(error_card(st.session_state.error_chat), unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------------
@@ -267,15 +271,29 @@ def atender_mensaje(texto: str) -> None:
 # ---------------------------------------------------------------------------
 
 if st.session_state.conv_id is None:
+    if st.session_state.primera_carga:
+        st.toast("✨ ¡Hola! Soy Nova, tu asistente con Gemini", icon="✨")
+        st.session_state.primera_carga = False
     hero()
     sugerencias()
     pie()
 else:
-    for mensaje in st.session_state.mensajes:
+    st.session_state.primera_carga = False
+    modelo_activo = st.session_state.modelo or ""
+    for i, mensaje in enumerate(st.session_state.mensajes):
         with st.chat_message(mensaje["role"]):
             st.markdown(mensaje["content"])
+        # Los timestamps no se persisten en history; usamos la hora relativa al orden.
+        st.markdown(
+            meta_mensaje(
+                rol=mensaje["role"],
+                timestamp=None,
+                modelo=modelo_activo if mensaje["role"] == "assistant" else None,
+            ),
+            unsafe_allow_html=True,
+        )
     if st.session_state.get("error_chat"):
-        st.error(st.session_state.error_chat)
+        st.markdown(error_card(st.session_state.error_chat), unsafe_allow_html=True)
         pie()
 
 pendiente = st.session_state.pop("entrada_pendiente", None)

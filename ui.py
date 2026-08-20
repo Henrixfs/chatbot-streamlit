@@ -31,7 +31,7 @@ def _tema() -> str:
 # ---------------------------------------------------------------------------
 
 CSS = """
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
     --borde: __BORDE__;
@@ -207,29 +207,166 @@ div.nova-chips [data-testid="stButton"] button:hover {
 /* ---------- Burbujas de chat ---------- */
 [data-testid="stChatMessage"] {
     padding: .55rem 0;
+    animation: nova-entrada .32s cubic-bezier(.2,.7,.2,1) both;
 }
+@keyframes nova-entrada {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* El contenedor del mensaje usa flex para alinear la burbuja a un lado */
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+    flex-direction: row-reverse;
+}
+[data-testid="stChatMessage"] [data-testid="stChatMessageContent"] {
+    display: inline-block;
+    max-width: 78%;
+    padding: .85rem 1.1rem;
+    line-height: 1.55;
+    font-size: 1rem;
+    word-wrap: break-word;
+}
+
+/* Tipografía del cuerpo del mensaje */
+[data-testid="stChatMessageContent"] p { margin: 0 0 .55rem; }
+[data-testid="stChatMessageContent"] p:last-child { margin-bottom: 0; }
+[data-testid="stChatMessageContent"] h1,
+[data-testid="stChatMessageContent"] h2,
+[data-testid="stChatMessageContent"] h3 {
+    margin: .7rem 0 .35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+[data-testid="stChatMessageContent"] h1 { font-size: 1.35rem; }
+[data-testid="stChatMessageContent"] h2 { font-size: 1.18rem; }
+[data-testid="stChatMessageContent"] h3 { font-size: 1.05rem; }
+[data-testid="stChatMessageContent"] ul,
+[data-testid="stChatMessageContent"] ol {
+    margin: .4rem 0 .6rem;
+    padding-left: 1.3rem;
+}
+[data-testid="stChatMessageContent"] li { margin: .2rem 0; }
+
+/* Burbuja del usuario */
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] {
     background: var(--grad-primario);
+    color: #fff;
     border-radius: 20px 20px 6px 20px;
     box-shadow: 0 8px 22px rgba(124, 58, 237, .28);
 }
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) p,
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) li,
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) h1,
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) h2,
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) h3,
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) strong {
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] p,
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] li,
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] h1,
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] h2,
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] h3,
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] strong {
     color: #fff;
 }
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) a {
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] a {
     color: #fff;
     text-decoration: underline;
 }
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) {
+
+/* Burbuja del asistente */
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) [data-testid="stChatMessageContent"] {
     background: var(--burbuja-bot);
+    color: var(--texto);
     border: 1px solid var(--borde);
     border-radius: 20px 20px 20px 6px;
     box-shadow: var(--sombra);
+}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) [data-testid="stChatMessageContent"] a {
+    color: #7C3AED;
+    text-decoration: none;
+}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) [data-testid="stChatMessageContent"] a:hover {
+    text-decoration: underline;
+}
+
+/* Bloques de código dentro de los mensajes */
+[data-testid="stChatMessageContent"] pre,
+[data-testid="stChatMessageContent"] code {
+    font-family: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+}
+[data-testid="stChatMessageContent"] code {
+    background: rgba(124, 58, 237, .10);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: .92em;
+}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] code {
+    background: rgba(255, 255, 255, .18);
+    color: #fff;
+}
+[data-testid="stChatMessageContent"] pre {
+    background: rgba(124, 58, 237, .08);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: .9rem 1rem;
+    overflow-x: auto;
+    font-size: .88rem;
+    margin: .6rem 0;
+    line-height: 1.5;
+}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] pre {
+    background: rgba(255, 255, 255, .14);
+    border-color: rgba(255, 255, 255, .22);
+}
+[data-testid="stChatMessageContent"] pre code {
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    color: inherit;
+}
+
+/* Citas */
+[data-testid="stChatMessageContent"] blockquote {
+    border-left: 3px solid #8B5CF6;
+    margin: .6rem 0;
+    padding: .15rem 0 .15rem 1rem;
+    color: var(--texto-suave);
+    font-style: italic;
+}
+
+/* Tablas */
+[data-testid="stChatMessageContent"] table {
+    border-collapse: collapse;
+    margin: .6rem 0;
+    width: 100%;
+    font-size: .92rem;
+}
+[data-testid="stChatMessageContent"] th,
+[data-testid="stChatMessageContent"] td {
+    border: 1px solid var(--borde);
+    padding: .45rem .7rem;
+    text-align: left;
+}
+[data-testid="stChatMessageContent"] th {
+    background: rgba(124, 58, 237, .06);
+    font-weight: 700;
+}
+
+/* Línea de metadatos bajo cada mensaje */
+.nova-meta-msg {
+    font-size: .72rem;
+    color: var(--texto-suave);
+    margin: .15rem 0 .55rem;
+    letter-spacing: .01em;
+    display: block;
+}
+.nova-meta-msg .rol { font-weight: 600; }
+.nova-meta-msg .sep { opacity: .6; margin: 0 .35rem; }
+.nova-meta-msg .modelo {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(124, 58, 237, .08);
+    color: #7C3AED;
+    font-weight: 500;
+    margin-left: .35rem;
+}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) + .nova-meta-wrap {
+    text-align: right;
 }
 
 [data-testid="stChatMessageAvatarUser"] {
@@ -255,10 +392,12 @@ div.nova-chips [data-testid="stButton"] button:hover {
     background: var(--superficie);
     box-shadow: 0 6px 24px rgba(15, 23, 42, .10);
     padding: .25rem .25rem .25rem 1rem;
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
 [data-testid="stChatInput"]:focus-within {
     border-color: #8B5CF6;
     box-shadow: 0 0 0 3px rgba(124, 58, 237, .20), 0 6px 24px rgba(15, 23, 42, .10);
+    transform: translateY(-1px);
 }
 [data-testid="stChatInput"] input {
     font-size: 1rem;
@@ -271,10 +410,21 @@ div.nova-chips [data-testid="stButton"] button:hover {
     background: var(--grad-primario);
     border: none;
     box-shadow: 0 4px 14px rgba(124, 58, 237, .35);
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
 }
 [data-testid="stChatInputSubmitButton"] button:hover {
-    opacity: .92;
-    box-shadow: 0 6px 18px rgba(124, 58, 237, .45);
+    opacity: .95;
+    transform: scale(1.06);
+    box-shadow: 0 8px 22px rgba(124, 58, 237, .45);
+}
+[data-testid="stChatInputSubmitButton"] button:active {
+    transform: scale(.96);
 }
 
 /* ---------- Indicador de escritura ---------- */
@@ -282,7 +432,11 @@ div.nova-chips [data-testid="stButton"] button:hover {
     display: inline-flex;
     gap: 5px;
     align-items: center;
-    padding: .65rem .35rem;
+    padding: .8rem 1.1rem;
+    background: var(--burbuja-bot);
+    border: 1px solid var(--borde);
+    border-radius: 20px 20px 20px 6px;
+    box-shadow: var(--sombra);
 }
 .nova-escribiendo span {
     width: 8px; height: 8px;
@@ -327,6 +481,65 @@ div.nova-chips [data-testid="stButton"] button:hover {
     overflow-x: auto;
     color: var(--texto);
     margin: .5rem 0;
+    font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+}
+
+/* ---------- Tarjeta de error personalizada ---------- */
+.nova-error {
+    background: rgba(239, 68, 68, .08);
+    border: 1px solid rgba(239, 68, 68, .30);
+    color: #B91C1C;
+    padding: .85rem 1.1rem;
+    border-radius: 14px;
+    font-size: .95rem;
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    margin: .4rem 0 .8rem;
+    animation: nova-entrada .28s ease-out both;
+}
+[data-theme="dark"] .nova-error,
+[data-testid="stApp"][data-theme="dark"] .nova-error {
+    color: #FCA5A5;
+}
+.nova-error .icono { font-size: 1.15rem; line-height: 1.4; }
+
+/* ---------- Slider / select coherentes ---------- */
+.stSlider [data-baseweb="slider"] div[role="slider"] {
+    background: var(--grad-primario) !important;
+    border: 2px solid var(--superficie) !important;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, .35);
+}
+.stSlider [data-baseweb="slider"] > div > div {
+    background: var(--grad-primario) !important;
+}
+[data-baseweb="select"] > div {
+    border-radius: 12px !important;
+    border-color: var(--borde) !important;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+[data-baseweb="select"] > div:hover {
+    border-color: #8B5CF6 !important;
+}
+
+/* ---------- Transición suave al cambiar tema ---------- */
+[data-testid="stApp"],
+[data-testid="stSidebar"],
+[data-testid="stChatMessageContent"],
+[data-testid="stChatInput"],
+.nova-card {
+    transition: background-color .35s ease, color .35s ease, border-color .35s ease;
+}
+
+/* ---------- Footer del sidebar ---------- */
+.nova-pie-sb {
+    text-align: center;
+    font-size: .72rem;
+    color: var(--texto-suave);
+    margin-top: 1.6rem;
+    padding-top: .8rem;
+    border-top: 1px solid var(--borde);
+    line-height: 1.5;
 }
 
 /* ---------- Pie ---------- */
@@ -395,6 +608,37 @@ def sugerencias() -> None:
 def marcador_escribiendo() -> str:
     """HTML del indicador animado de escritura."""
     return '<div class="nova-escribiendo"><span></span><span></span><span></span></div>'
+
+
+def meta_mensaje(rol: str, timestamp: float | None = None, modelo: str | None = None) -> str:
+    """Línea de metadatos que aparece debajo de cada mensaje del historial.
+
+    Parameters
+    ----------
+    rol : str
+        ``"user"`` o ``"assistant"``.
+    timestamp : float | None
+        Segundos epoch. Si es ``None`` se omite la hora.
+    modelo : str | None
+        Nombre del modelo que generó la respuesta. Solo se muestra para el asistente.
+    """
+    quien = "Tú" if rol == "user" else "Nova"
+    partes = [f'<span class="rol">{quien}</span>']
+    if timestamp:
+        partes.append(f'<span class="sep">·</span><span class="hora">{formatear_hora(timestamp)}</span>')
+    if modelo and rol == "assistant":
+        partes.append(f'<span class="modelo">{modelo}</span>')
+    return f'<div class="nova-meta-msg">{"".join(partes)}</div>'
+
+
+def error_card(texto: str) -> str:
+    """HTML de una tarjeta de error estilizada."""
+    return (
+        f'<div class="nova-error">'
+        f'<span class="icono">⚠️</span>'
+        f'<span>{texto}</span>'
+        f'</div>'
+    )
 
 
 def pie() -> None:
